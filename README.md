@@ -3,7 +3,7 @@
 > Caçador de **mecanismos de persistência no Windows** em Python, sem dependências externas.
 > Ele encontra o que inicia sozinho na máquina, dá uma **nota de risco (0–100)** com o motivo de cada ponto e mapeia tudo no **MITRE ATT&CK**.
 
-![CI](https://img.shields.io/badge/tests-25%20passing-brightgreen) ![Python](https://img.shields.io/badge/python-3.9%2B-blue) ![Stdlib only](https://img.shields.io/badge/deps-stdlib%20only-lightgrey) ![License](https://img.shields.io/badge/license-MIT-green)
+![CI](https://img.shields.io/badge/tests-25%20passing-brightgreen) ![Python](https://img.shields.io/badge/python-3.10%2B-blue) ![Stdlib only](https://img.shields.io/badge/deps-stdlib%20only-lightgrey) ![License](https://img.shields.io/badge/license-MIT-green)
 
 ![Relatório HTML](docs/screenshot.png)
 
@@ -124,7 +124,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-O CI roda em **Ubuntu e Windows** (Python 3.9 e 3.12). No Windows ele também faz um **scan real do runner** e publica o relatório como artefato.
+O CI roda em **Ubuntu e Windows** (Python 3.10 e 3.13). No Windows ele também faz um **scan real do runner** e publica o relatório como artefato.
 
 ## Roadmap
 
