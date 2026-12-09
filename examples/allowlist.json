@@ -1,0 +1,7 @@
+{
+  "uids": [],
+  "rules": [
+    {"source": "^run_key$", "name": "^OneDrive$", "command": "(?i)\\\\AppData\\\\Local\\\\Microsoft\\\\OneDrive\\\\OneDrive\\.exe"},
+    {"source": "^service$", "name": "^VendorAgent$"}
+  ]
+}
