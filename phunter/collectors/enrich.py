@@ -7,14 +7,15 @@ from typing import Dict, List
 
 from .. import pathutils as pu
 from ..models import Entry
-from ._ps import PowerShellError, run_powershell
+from ._ps import PowerShellError, as_str, run_powershell
 
 MAX_HASH_BYTES = 200 * 1024 * 1024
 
 SIG_SCRIPT = r"""
-$env:PHUNTER_DATA | ConvertFrom-Json | ForEach-Object {
-  $s = Get-AuthenticodeSignature -LiteralPath $_
-  [pscustomobject]@{ Path = $_; Status = [string]$s.Status
+($env:PHUNTER_DATA | ConvertFrom-Json) | ForEach-Object {
+  $p = [string]$_
+  $s = Get-AuthenticodeSignature -LiteralPath $p
+  [pscustomobject]@{ Path = $p; Status = [string]$s.Status
     Signer = if ($s.SignerCertificate) { $s.SignerCertificate.Subject } else { $null } }
 } | ConvertTo-Json -Compress
 """
@@ -55,7 +56,8 @@ def enrich(entries: List[Entry], verify_signatures: bool = False) -> None:
     if verify_signatures and images:
         try:
             for row in run_powershell(SIG_SCRIPT, data=list(images), timeout=600):
-                for entry in images.get(row.get("Path"), []):
-                    entry.extra["signature"] = {"status": row.get("Status"), "signer": row.get("Signer")}
+                for entry in images.get(as_str(row.get("Path")), []):
+                    entry.extra["signature"] = {"status": as_str(row.get("Status")),
+                                                "signer": as_str(row.get("Signer")) or None}
         except PowerShellError as exc:
             print(f"[!] Não foi possível verificar assinaturas: {exc}")

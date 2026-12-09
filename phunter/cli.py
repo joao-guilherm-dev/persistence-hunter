@@ -111,7 +111,17 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def _force_utf8() -> None:
+    """Console do Windows usa cp1252/cp850 por padrão e embaralha os acentos."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
+        except (AttributeError, ValueError):
+            pass
+
+
 def main(argv=None) -> int:
+    _force_utf8()
     print(BANNER)
     args = build_parser().parse_args(argv)
     try:

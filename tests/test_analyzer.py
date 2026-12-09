@@ -98,3 +98,10 @@ def test_extract_image_variants():
     assert pu.extract_image(r"C:\Windows\system32\svchost.exe -k netsvcs") == r"C:\Windows\system32\svchost.exe"
     assert pu.normalize(r"\??\C:\x\y.sys") == r"c:\x\y.sys"
     assert pu.normalize(r"\SystemRoot\System32\drivers\a.sys") == r"c:\windows\System32\drivers\a.sys".lower()
+
+
+def test_powershell_string_quirk_is_normalized():
+    from phunter.collectors._ps import as_str
+    assert as_str({"value": r"C:\x.lnk", "PSPath": "..."}) == r"C:\x.lnk"
+    assert as_str(r"C:\y.lnk") == r"C:\y.lnk"
+    assert as_str(None) == ""

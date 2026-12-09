@@ -44,3 +44,10 @@ def run_powershell(script: str, data: Optional[Any] = None, timeout: int = 180) 
     if isinstance(parsed, dict):
         return [parsed]
     return parsed or []
+
+
+def as_str(value: Any) -> str:
+    """O PowerShell 5.1 às vezes serializa string como {"value": "..."}; normaliza."""
+    if isinstance(value, dict):
+        value = value.get("value", value.get("Value", ""))
+    return "" if value is None else str(value)

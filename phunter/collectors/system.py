@@ -10,13 +10,14 @@ from pathlib import Path
 from typing import List
 
 from ..models import Entry
-from ._ps import run_powershell
+from ._ps import as_str, run_powershell
 
 LNK_SCRIPT = r"""
 $sh = New-Object -ComObject WScript.Shell
-$env:PHUNTER_DATA | ConvertFrom-Json | ForEach-Object {
-  $l = $sh.CreateShortcut($_)
-  [pscustomobject]@{ Path = $_; Target = $l.TargetPath; Args = $l.Arguments }
+($env:PHUNTER_DATA | ConvertFrom-Json) | ForEach-Object {
+  $p = [string]$_
+  $l = $sh.CreateShortcut($p)
+  [pscustomobject]@{ Path = $p; Target = $l.TargetPath; Args = $l.Arguments }
 } | ConvertTo-Json -Compress
 """
 
@@ -75,11 +76,12 @@ def collect_startup() -> List[Entry]:
 
     if lnks:
         for row in run_powershell(LNK_SCRIPT, data=lnks):
-            target = row.get("Target") or ""
-            args = row.get("Args") or ""
-            cmd = f'"{target}" {args}'.strip() if target else row["Path"]
-            entries.append(Entry("startup_folder", str(Path(row["Path"]).parent),
-                                 Path(row["Path"]).name, cmd, {"lnk": row["Path"]}))
+            lnk = as_str(row.get("Path"))
+            target = as_str(row.get("Target"))
+            args = as_str(row.get("Args"))
+            cmd = f'"{target}" {args}'.strip() if target else lnk
+            entries.append(Entry("startup_folder", str(Path(lnk).parent), Path(lnk).name,
+                                 cmd, {"lnk": lnk}))
     return entries
 
 
